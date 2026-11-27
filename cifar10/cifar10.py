@@ -83,7 +83,9 @@ modelis = tf.keras.Sequential([
 
 # Paruosiame modeli kompiliavimui
 modelis.compile(
-    optimizer = 'adam',
+    # 2026: Adam (tas pats lr 1e-3) su kosinusiniu mokymosi greicio mazinimu per visas epochas
+    optimizer = tf.keras.optimizers.Adam(tf.keras.optimizers.schedules.CosineDecay(
+        1e-3, decay_steps=args.epochs * int(np.ceil(len(X_train) / 128)))),
     loss='sparse_categorical_crossentropy',
     metrics=['accuracy']
 )
