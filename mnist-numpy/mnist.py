@@ -1,29 +1,27 @@
 # Bibliotekos
+import argparse
 import numpy as np
-import pandas as pd
+import tensorflow as tf
 
-# Nuskaitom treniravimo duomenis
-duomenys = pd.read_csv("mnist_train.csv")
+parser = argparse.ArgumentParser()
+parser.add_argument("--iterations", type=int, default=1000)
+parser.add_argument("--lr", type=float, default=0.1)
+parser.add_argument("--seed", type=int, default=42)
+parser.add_argument("--test", action="store_true", help="evaluate once on the official test set")
+args = parser.parse_args()
+np.random.seed(args.seed)
 
-# Konvertuojame CSV
-duomenys = np.array(duomenys)
-
-# Eiles ir stulpeliai
-m, n = duomenys.shape
+# 2026: oficialus MNIST padalijimas (60k train / 10k test) vietoj Kaggle CSV, kuriame nebuvo testo aibes
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
 
 # "randomizuojame" duomenis
-np.random.shuffle(duomenys)
+perm = np.random.permutation(len(x_train))
+x_train, y_train = x_train[perm].reshape(-1, 784), y_train[perm]
 
-# Priskiriame duomenis
-duomenys_dev = duomenys[0:1000].T
-
-Y_dev = duomenys_dev[0]  # Eile
-X_dev = duomenys_dev[1:n] / 255.0  # Normalizuojame duomenis, kad butu nuo 0 iki 1
-
-duomenys_train = duomenys[1000:m].T
-
-Y_train = duomenys_train[0]  # Eile
-X_train = duomenys_train[1:n] / 255.0  # Normalizuojame duomenis, kad butu nuo 0 iki 1
+# Validacija: 5000 is treniravimo aibes (2026: buvo 1000 ir niekada nevertinama)
+X_dev, Y_dev = x_train[:5000].T / 255.0, y_train[:5000]
+X_train, Y_train = x_train[5000:].T / 255.0, y_train[5000:]
+X_test, Y_test = x_test.reshape(-1, 784).T / 255.0, y_test
 
 # Neuronų tinklas
 
@@ -130,4 +128,13 @@ def treniruoti_tinkla(X, Y, iteraciju_skaicius, mokymosi_greitis):
 
 
 # Treniruojame neuronų tinklą su mokymo duomenimis
-W1, B1, W2, B2 = treniruoti_tinkla(X_train, Y_train, 1000, 0.1)
+W1, B1, W2, B2 = treniruoti_tinkla(X_train, Y_train, args.iterations, args.lr)
+
+
+def ivertinti(X, Y):
+    return skaiciuoti_tiksluma(daryti_prognoze(tiesinus_perdavimas(W1, B1, W2, B2, X)[3]), Y)
+
+
+print(f"Validacijos tikslumas: {ivertinti(X_dev, Y_dev) * 100:.2f}%")
+if args.test:  # tik viena karta, kai hiperparametrai jau parinkti pagal validacija
+    print(f"TESTO tikslumas: {ivertinti(X_test, Y_test) * 100:.2f}%")
