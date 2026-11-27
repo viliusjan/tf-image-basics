@@ -1,0 +1,22 @@
+# Python / env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+.idea/
+.vscode/
+.DS_Store
+# data and model files are never committed (datasets download automatically)
+data/
+*.csv
+*.keras
+*.h5
+*.pt
+*.pth
+*.ckpt
+*.onnx
+runs/
+wandb/
+mlruns/

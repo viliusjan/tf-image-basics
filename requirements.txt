@@ -1,0 +1,4 @@
+# Tested with Python 3.12.16 on Windows 11 (CPU only). Newer versions untested.
+tensorflow==2.21.0
+numpy==2.5.5
+pandas==3.1.1  # only needed by the original 2025 mnist-numpy script (git tag/commit d2890b0)
