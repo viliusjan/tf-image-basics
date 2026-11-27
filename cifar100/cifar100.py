@@ -83,7 +83,9 @@ modelis = tf.keras.Sequential([
 
 # Kompiliuojame modeli
 modelis.compile(
-    optimizer=tf.keras.optimizers.AdamW(learning_rate=0.001, weight_decay=0.001),
+    # 2026: tas pats AdamW, bet lr 1e-3 kosinusiskai mazinamas iki 0 per --epochs
+    optimizer=tf.keras.optimizers.AdamW(learning_rate=tf.keras.optimizers.schedules.CosineDecay(
+        1e-3, decay_steps=args.epochs * int(np.ceil(len(X_train) / 128))), weight_decay=0.001),
     loss="sparse_categorical_crossentropy",
     metrics=['accuracy']
 )
