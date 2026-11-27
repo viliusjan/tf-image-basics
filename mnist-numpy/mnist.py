@@ -4,7 +4,8 @@ import numpy as np
 import tensorflow as tf
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--iterations", type=int, default=1000)
+parser.add_argument("--epochs", type=int, default=10)
+parser.add_argument("--batch-size", type=int, default=64)
 parser.add_argument("--lr", type=float, default=0.1)
 parser.add_argument("--seed", type=int, default=42)
 parser.add_argument("--test", action="store_true", help="evaluate once on the official test set")
@@ -28,9 +29,10 @@ X_test, Y_test = x_test.reshape(-1, 784).T / 255.0, y_test
 
 # Parametrų inicializavimas - pradžios svoriai ir poslinkiai
 def inicializuoti_parametrus():
-    W1 = np.random.randn(50, 784) * 0.01  # Maži atsitiktiniai svoriai pirmo sluoksnio
+    # 2026: He inicializacija ReLU sluoksniams vietoj * 0.01
+    W1 = np.random.randn(50, 784) * np.sqrt(2 / 784)  # pirmo sluoksnio svoriai
     B1 = np.zeros((50, 1))  # Nuliniai poslinkiai pirmo sluoksnio
-    W2 = np.random.randn(10, 50) * 0.01  # Maži atsitiktiniai svoriai antro sluoksnio
+    W2 = np.random.randn(10, 50) * np.sqrt(2 / 50)  # antro sluoksnio svoriai
     B2 = np.zeros((10, 1))  # Nuliniai poslinkiai antro sluoksnio
     return W1, B1, W2, B2
 
@@ -105,30 +107,33 @@ def skaiciuoti_tiksluma(prognozes, Y):
 
 
 # Pagrindinis mokymo ciklas - treniruoja neuronų tinklą
-def treniruoti_tinkla(X, Y, iteraciju_skaicius, mokymosi_greitis):
+def treniruoti_tinkla(X, Y, epochu_skaicius, mokymosi_greitis):
     W1, B1, W2, B2 = inicializuoti_parametrus()  # Inicializuoja parametrus
-    for i in range(iteraciju_skaicius):
-        # Tiesinus perdavimas
-        Z1, A1, Z2, A2 = tiesinus_perdavimas(W1, B1, W2, B2, X)
-        # Gradientų skaičiavimas
-        dW1, dB1, dW2, dB2 = skaiciuoti_gradientus(Z1, A1, Z2, A2, W2, X, Y)
-        # Parametrų atnaujinimas
-        W1, B1, W2, B2 = atnaujinti_parametrus(
-            W1, B1, W2, B2, dW1, dB1, dW2, dB2, mokymosi_greitis
-        )
-
-        # Kas 100 iteracijų išveda pažangą
-        if i % 100 == 0:
-            print(f"Iteracija: {i}")
-            print(
-                f"Tikslumas: {skaiciuoti_tiksluma(daryti_prognoze(A2), Y) * 100:.3f}%\n"
+    # 2026: mini-batch SGD per epochas vietoj viso rinkinio gradiento kiekvienoje iteracijoje
+    for epocha in range(epochu_skaicius):
+        perm = np.random.permutation(Y.size)
+        for j in range(0, Y.size, args.batch_size):
+            idx = perm[j : j + args.batch_size]
+            Xb, Yb = X[:, idx], Y[idx]
+            # Tiesinus perdavimas
+            Z1, A1, Z2, A2 = tiesinus_perdavimas(W1, B1, W2, B2, Xb)
+            # Gradientų skaičiavimas
+            dW1, dB1, dW2, dB2 = skaiciuoti_gradientus(Z1, A1, Z2, A2, W2, Xb, Yb)
+            # Parametrų atnaujinimas
+            W1, B1, W2, B2 = atnaujinti_parametrus(
+                W1, B1, W2, B2, dW1, dB1, dW2, dB2, mokymosi_greitis
             )
+
+        # Kiekvienos epochos pažanga (treniravimo ir validacijos tikslumas)
+        tr = skaiciuoti_tiksluma(daryti_prognoze(tiesinus_perdavimas(W1, B1, W2, B2, X)[3]), Y)
+        va = skaiciuoti_tiksluma(daryti_prognoze(tiesinus_perdavimas(W1, B1, W2, B2, X_dev)[3]), Y_dev)
+        print(f"Epocha {epocha + 1}: treniravimo {tr * 100:.2f}%, validacijos {va * 100:.2f}%")
 
     return W1, B1, W2, B2
 
 
 # Treniruojame neuronų tinklą su mokymo duomenimis
-W1, B1, W2, B2 = treniruoti_tinkla(X_train, Y_train, args.iterations, args.lr)
+W1, B1, W2, B2 = treniruoti_tinkla(X_train, Y_train, args.epochs, args.lr)
 
 
 def ivertinti(X, Y):
