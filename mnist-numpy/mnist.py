@@ -59,7 +59,7 @@ def tiesinus_perdavimas(W1, B1, W2, B2, X):
 
 # Konvertuoja klasių etiketes į one-hot formatą
 def vienas_karštas(Y):
-    vienas_karstas_Y = np.zeros((Y.size, Y.max() + 1))
+    vienas_karstas_Y = np.zeros((Y.size, 10))  # 2026: buvo Y.max() + 1, kas luzta, jei partijoje nera 9
     vienas_karstas_Y[np.arange(Y.size), Y] = 1
     vienas_karstas_Y = vienas_karstas_Y.T
     return vienas_karstas_Y
