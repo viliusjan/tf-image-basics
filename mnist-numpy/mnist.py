@@ -71,7 +71,7 @@ def relu_isvestine(Z):
 
 
 # Apskaičiuoja gradientus (atgalinis sklidimas)
-def skaiciuoti_gradientus(Z1, A1, A2, _, W2, X, Y):
+def skaiciuoti_gradientus(Z1, A1, _, A2, W2, X, Y):  # 2026: buvo (Z1, A1, A2, _, ...), todel A2 gaudavo Z2
     m = Y.size  # Pavyzdžių skaičius
     vienas_karstas_Y = vienas_karštas(Y)  # Konvertuoja etiketes
     dZ2 = A2 - vienas_karstas_Y  # Paskutinio sluoksnio klaida
