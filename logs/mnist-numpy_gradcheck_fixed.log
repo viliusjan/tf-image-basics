@@ -1,0 +1,13 @@
+W1 (np.int64(23), np.int64(386)) analytic 0.020831 numeric 0.020831
+W1 (np.int64(14), np.int64(294)) analytic 0.0393563 numeric 0.0393563
+W1 (np.int64(12), np.int64(664)) analytic 0.00324073 numeric 0.00324073
+B1 (np.int64(19), np.int64(0)) analytic 0.0333386 numeric 0.0333386
+B1 (np.int64(33), np.int64(0)) analytic 0 numeric 0
+B1 (np.int64(18), np.int64(0)) analytic 0.0161175 numeric 0.0161175
+W2 (np.int64(3), np.int64(30)) analytic 0 numeric 0
+W2 (np.int64(1), np.int64(17)) analytic 0.00290164 numeric 0.00290164
+W2 (np.int64(1), np.int64(1)) analytic 0.0765074 numeric 0.0765074
+B2 (np.int64(9), np.int64(0)) analytic -0.0259075 numeric -0.0259075
+B2 (np.int64(6), np.int64(0)) analytic -0.0277088 numeric -0.0277088
+B2 (np.int64(3), np.int64(0)) analytic 0.147075 numeric 0.147075
+gradient check OK

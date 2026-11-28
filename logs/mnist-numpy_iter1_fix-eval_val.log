@@ -1,0 +1,62 @@
+# what: iteration 1: commit be86be6 (eval fix only, original hyperparameters: full-batch GD, 1000 iterations, lr 0.1); validation only
+# cmd: <venv>/Scripts/python.exe mnist_fix1.py --seed 42
+# env: Python 3.12.16, tensorflow 2.21.0, numpy 2.5.5, Windows 11, Intel Core Ultra 5 125H (CPU only, no GPU), OPENBLAS_NUM_THREADS=1; ran concurrently with another run, wall time not representative
+# start: 2026-11-28T00:47:52+02:00
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795819673.011329   19856 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795819674.952006   19856 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Downloading data from https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz
+
+[1m       0/11490434[0m [37m====================[0m [1m0s[0m 0s/step
+[1m   49152/11490434[0m [37m====================[0m [1m28s[0m 3us/step
+[1m   81920/11490434[0m [37m====================[0m [1m32s[0m 3us/step
+[1m  139264/11490434[0m [37m====================[0m [1m23s[0m 2us/step
+[1m  212992/11490434[0m [37m====================[0m [1m18s[0m 2us/step
+[1m  278528/11490434[0m [37m====================[0m [1m16s[0m 1us/step
+[1m  393216/11490434[0m [37m====================[0m [1m12s[0m 1us/step
+[1m  573440/11490434[0m [37m====================[0m [1m9s[0m 1us/step 
+[1m  745472/11490434[0m [32m=[0m[37m===================[0m [1m8s[0m 1us/step
+[1m  868352/11490434[0m [32m=[0m[37m===================[0m [1m7s[0m 1us/step
+[1m 1146880/11490434[0m [32m=[0m[37m===================[0m [1m6s[0m 1us/step
+[1m 1638400/11490434[0m [32m==[0m[37m==================[0m [1m4s[0m 0us/step
+[1m 2613248/11490434[0m [32m====[0m[37m================[0m [1m2s[0m 0us/step
+[1m 3694592/11490434[0m [32m======[0m[37m==============[0m [1m1s[0m 0us/step
+[1m 4456448/11490434[0m [32m=======[0m[37m=============[0m [1m1s[0m 0us/step
+[1m 6176768/11490434[0m [32m==========[0m[37m==========[0m [1m0s[0m 0us/step
+[1m 8617984/11490434[0m [32m===============[0m[37m=====[0m [1m0s[0m 0us/step
+[1m10485760/11490434[0m [32m==================[0m[37m==[0m [1m0s[0m 0us/step
+[1m11490434/11490434[0m [32m====================[0m[37m[0m [1m1s[0m 0us/step
+Iteracija: 0
+Tikslumas: 7.958%
+
+Iteracija: 100
+Tikslumas: 75.360%
+
+Iteracija: 200
+Tikslumas: 83.871%
+
+Iteracija: 300
+Tikslumas: 87.142%
+
+Iteracija: 400
+Tikslumas: 88.658%
+
+Iteracija: 500
+Tikslumas: 89.611%
+
+Iteracija: 600
+Tikslumas: 90.404%
+
+Iteracija: 700
+Tikslumas: 90.969%
+
+Iteracija: 800
+Tikslumas: 91.405%
+
+Iteracija: 900
+Tikslumas: 91.929%
+
+Validacijos tikslumas: 92.10%
+# exit: 0
+# end: 2026-11-28T01:06:42+02:00 wall_s=1130

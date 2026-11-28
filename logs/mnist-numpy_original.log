@@ -1,0 +1,35 @@
+# cmd: cd <dir with mnist_train.csv> && OPENBLAS_NUM_THREADS=4 python mnist-numpy/mnist.py  (original 2025 code, commit d2890b0, unmodified)
+# env: Python 3.12.16, numpy 2.5.5, pandas 3.1.1, Windows 11, Intel Core Ultra 5 125H CPU, no GPU
+# start: 2026-11-28T00:41:31+02:00
+Iteracija: 0
+Tikslumas: 12.685%
+
+Iteracija: 100
+Tikslumas: 75.383%
+
+Iteracija: 200
+Tikslumas: 83.647%
+
+Iteracija: 300
+Tikslumas: 87.564%
+
+Iteracija: 400
+Tikslumas: 89.019%
+
+Iteracija: 500
+Tikslumas: 90.000%
+
+Iteracija: 600
+Tikslumas: 90.664%
+
+Iteracija: 700
+Tikslumas: 91.195%
+
+Iteracija: 800
+Tikslumas: 91.573%
+
+Iteracija: 900
+Tikslumas: 91.839%
+
+# exit: 0
+# end: 2026-11-28T00:47:31+02:00 wall_s=360

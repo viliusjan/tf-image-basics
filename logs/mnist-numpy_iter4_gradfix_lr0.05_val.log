@@ -1,0 +1,31 @@
+# what: iteration 4 (lr sweep after gradient fix): commit f5c48fc, 20 epochs, lr 0.05, batch 64; validation only
+# cmd: <venv>/Scripts/python.exe mnist-numpy/mnist.py --epochs 20 --lr 0.05 --batch-size 64 --seed 42
+# env: Python 3.12.16, tensorflow 2.21.0, numpy 2.5.5, Windows 11, Intel Core Ultra 5 125H (CPU only, no GPU), OPENBLAS_NUM_THREADS=1; ran concurrently with another run, wall time not representative
+# start: 2026-11-28T01:10:35+02:00
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795821036.971578   12360 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795821049.845357   12360 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Epocha 1: treniravimo 90.85%, validacijos 90.84%
+Epocha 2: treniravimo 92.43%, validacijos 92.42%
+Epocha 3: treniravimo 93.92%, validacijos 93.72%
+Epocha 4: treniravimo 94.75%, validacijos 94.38%
+Epocha 5: treniravimo 95.29%, validacijos 95.24%
+Epocha 6: treniravimo 95.69%, validacijos 95.42%
+Epocha 7: treniravimo 96.06%, validacijos 95.64%
+Epocha 8: treniravimo 96.40%, validacijos 95.92%
+Epocha 9: treniravimo 96.66%, validacijos 96.08%
+Epocha 10: treniravimo 97.01%, validacijos 96.44%
+Epocha 11: treniravimo 97.06%, validacijos 96.64%
+Epocha 12: treniravimo 97.32%, validacijos 96.78%
+Epocha 13: treniravimo 97.14%, validacijos 96.68%
+Epocha 14: treniravimo 97.63%, validacijos 96.88%
+Epocha 15: treniravimo 97.71%, validacijos 96.88%
+Epocha 16: treniravimo 97.75%, validacijos 96.76%
+Epocha 17: treniravimo 97.86%, validacijos 96.94%
+Epocha 18: treniravimo 97.97%, validacijos 96.90%
+Epocha 19: treniravimo 98.11%, validacijos 97.20%
+Epocha 20: treniravimo 98.18%, validacijos 97.22%
+Validacijos tikslumas: 97.22%
+# exit: 0
+# end: 2026-11-28T01:11:57+02:00 wall_s=82

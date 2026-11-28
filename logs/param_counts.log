@@ -1,0 +1,4 @@
+# model.count_params() of the 2025 architectures (commit d2890b0), model built without training; includes BatchNorm moving statistics
+cifar10.py params: 1706026
+cifar100.py params: 7367332
+mnist-numpy (784-50-10): W1 50*784 + b1 50 + W2 10*50 + b2 10 = 39760

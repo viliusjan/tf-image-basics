@@ -1,0 +1,21 @@
+# what: iteration 2: commit 5f80107 (mini-batch SGD, He init), 10 epochs, lr 0.1, batch 64; validation only
+# cmd: <venv>/Scripts/python.exe mnist-numpy/mnist.py --epochs 10 --lr 0.1 --batch-size 64 --seed 42
+# env: Python 3.12.16, tensorflow 2.21.0, numpy 2.5.5, Windows 11, Intel Core Ultra 5 125H (CPU only, no GPU), OPENBLAS_NUM_THREADS=1; ran concurrently with another run, wall time not representative
+# start: 2026-11-28T01:06:53+02:00
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795820815.214415   21208 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795820825.432133   21208 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Traceback (most recent call last):
+  File "<repo>\mnist-numpy\mnist.py", line 136, in <module>
+    W1, B1, W2, B2 = treniruoti_tinkla(X_train, Y_train, args.epochs, args.lr)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\mnist-numpy\mnist.py", line 121, in treniruoti_tinkla
+    dW1, dB1, dW2, dB2 = skaiciuoti_gradientus(Z1, A1, Z2, A2, W2, Xb, Yb)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>\mnist-numpy\mnist.py", line 77, in skaiciuoti_gradientus
+    dZ2 = A2 - vienas_karstas_Y  # Paskutinio sluoksnio klaida
+          ~~~^~~~~~~~~~~~~~~~~~
+ValueError: operands could not be broadcast together with shapes (10,64) (9,64) 
+# exit: 1
+# end: 2026-11-28T01:07:15+02:00 wall_s=21

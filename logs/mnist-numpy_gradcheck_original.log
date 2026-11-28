@@ -1,0 +1,9 @@
+# gradient check of the ORIGINAL 2025 mnist.py (commit d2890b0), call order as in the original script
+W1 (np.int64(23), np.int64(386)) analytic 0 numeric 0
+W1 (np.int64(14), np.int64(294)) analytic 0 numeric 0
+W1 (np.int64(12), np.int64(664)) analytic 0.000167835 numeric 0.000248075
+Traceback (most recent call last):
+  File "<repo>\mnist-numpy\gradcheck.py", line 25, in <module>
+    assert abs(g[k][i] - (lp - lm) / (2 * e)) < 1e-6, f"gradient mismatch in {name}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: gradient mismatch in W1
