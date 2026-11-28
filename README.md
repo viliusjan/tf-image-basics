@@ -4,6 +4,8 @@
 
 Image classifiers I wrote in 2025, re-run and fixed in 2026. Every number below links to a log.
 
+The 2025 code is mine. The 2026 fixes were made by Claude Code.
+
 A two-layer network in plain NumPy for MNIST. Keras CNNs for CIFAR-10 and CIFAR-100. Two bugs were found and fixed; both are explained under [Fixes in 2026](#fixes-in-2026).
 
 MNIST 97.29%, CIFAR-10 80.11%. Test accuracy, single run, seed 42, CPU only.
@@ -80,6 +82,8 @@ python cifar100/cifar100.py --epochs 15 --seed 42 --test
 Omit `--test` to see validation accuracy only. Datasets download automatically through `tf.keras.datasets` (MNIST 11 MB, CIFAR about 170 MB each).
 
 Tested with Python 3.12.16, TensorFlow 2.21.0 and NumPy 2.5.5 on Windows 11, CPU only. On this machine an epoch takes about 60 s for CIFAR-10 and about 183 s for CIFAR-100. A clean clone reproduces the MNIST result exactly ([log](logs/fresh_clone_check.log)). TensorFlow results can differ slightly on other CPUs or versions.
+
+Code comments and log output are partly in Lithuanian.
 
 To run the 2025 version of a script: `git show d2890b0:cifar10/cifar10.py > cifar10_2025.py`. The original MNIST script expects a Kaggle `mnist_train.csv`, which is not included.
 
