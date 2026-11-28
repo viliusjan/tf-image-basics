@@ -1,0 +1,33 @@
+# what: baselines for the MNIST table (majority class; softmax regression, no hidden layer); same split and settings as the MLP, not tuned; a validation-only run came first, this is the single run with the test set
+# cmd: <venv>/Scripts/python.exe scripts/mnist_baseline.py --test
+# commit: 71093c3
+# env: Python 3.12.16, tensorflow 2.21.0 (dataset loading only), numpy 2.5.5, Windows 11, Intel Core Ultra 5 125H (CPU only, no GPU), OPENBLAS_NUM_THREADS=1; a CIFAR-10 run was training at the same time
+# start: 2026-11-28T20:06:12+02:00
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795889173.723507    6388 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795889189.597652    6388 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Majority class: 1; validation 10.70%
+Softmax regression, epoch 1: train 91.29%, validation 91.08%
+Softmax regression, epoch 2: train 91.65%, validation 91.38%
+Softmax regression, epoch 3: train 92.14%, validation 91.74%
+Softmax regression, epoch 4: train 91.56%, validation 91.20%
+Softmax regression, epoch 5: train 92.63%, validation 92.02%
+Softmax regression, epoch 6: train 91.79%, validation 91.44%
+Softmax regression, epoch 7: train 92.52%, validation 91.88%
+Softmax regression, epoch 8: train 92.33%, validation 91.52%
+Softmax regression, epoch 9: train 92.79%, validation 92.18%
+Softmax regression, epoch 10: train 92.74%, validation 91.94%
+Softmax regression, epoch 11: train 92.73%, validation 91.76%
+Softmax regression, epoch 12: train 92.92%, validation 92.58%
+Softmax regression, epoch 13: train 93.00%, validation 92.26%
+Softmax regression, epoch 14: train 92.68%, validation 91.96%
+Softmax regression, epoch 15: train 92.78%, validation 92.06%
+Softmax regression, epoch 16: train 92.67%, validation 91.86%
+Softmax regression, epoch 17: train 93.08%, validation 92.34%
+Softmax regression, epoch 18: train 92.94%, validation 92.16%
+Softmax regression, epoch 19: train 92.84%, validation 91.92%
+Softmax regression, epoch 20: train 93.14%, validation 92.52%
+TEST majority class: 11.35%
+TEST softmax regression: 92.40%
+# end: 2026-11-28T20:07:06+02:00, wall time 54 s, exit code 0

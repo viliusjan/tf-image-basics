@@ -1,6 +1,6 @@
 # tf-image-basics
 
-![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![TensorFlow 2.21](https://img.shields.io/badge/tensorflow-2.21-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![TensorFlow 2.21](https://img.shields.io/badge/tensorflow-2.21-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green) [![gradcheck](https://github.com/viliusjan/tf-image-basics/actions/workflows/ci.yml/badge.svg)](https://github.com/viliusjan/tf-image-basics/actions/workflows/ci.yml)
 
 Image classifiers I wrote in 2025, re-run and fixed in 2026. Every number below links to a log.
 
@@ -15,13 +15,15 @@ MNIST 97.29%, CIFAR-10 80.11%. Test accuracy, single run, seed 42, CPU only.
 | Dataset | Model | Params | 2025 code | 2026 code |
 |---|---|---:|---:|---:|
 | MNIST | NumPy MLP 784-50-10 | 39,760 | no test eval¹ | **97.29%** |
+| MNIST | Baseline: softmax regression, no hidden layer | 7,850 | – | 92.40%³ |
 | CIFAR-10 | CNN, 8 conv layers | 1.7 M | 78.25% | **80.11%** |
 | CIFAR-100 | CNN, 8 conv layers, wider | 7.4 M | 55.11% (50 epochs) | 46.19% (15 epochs)² |
 
-Official test sets, measured on an Intel Core Ultra 5 125H. Logs are in [`logs/`](logs/).
+Official test sets, measured on an Intel Core Ultra 5 125H. Logs are in [`logs/`](logs/); parameter counts in [`param_counts.log`](logs/param_counts.log).
 
 ¹ The 2025 script only printed training accuracy (91.84%).
 ² The 2026 run was cut to 15 epochs to fit the CPU time, so this row does not compare like with like.
+³ Same split and training settings as the MLP, not tuned ([log](logs/mnist_baseline_test.log)). Always predicting the most frequent digit gives 11.35%.
 
 ## Projects
 
@@ -33,9 +35,9 @@ Official test sets, measured on an Intel Core Ultra 5 125H. Logs are in [`logs/`
 
 ## Fixes in 2026
 
-The first commit, [`d2890b0`](../../commit/d2890b0), is the 2025 code exactly as it was. Each fix after it is a separate commit.
+The first commit, [`d2890b0`](../../commit/d2890b0) (tag `2025-original`), is the 2025 code exactly as it was. Each fix after it is a separate commit.
 
-**Wrong gradient in the NumPy network.** The gradient function was defined as `f(Z1, A1, A2, _, ...)` but called as `f(Z1, A1, Z2, A2, ...)`. As a result, the output-layer error was computed from the logits instead of the softmax probabilities (`dZ2 = Z2 - y` instead of `A2 - y`). The network still learned, which hid the bug: training plateaued at about 92%. `gradcheck.py` fails on the 2025 code and passes after the fix ([before](logs/mnist-numpy_gradcheck_original.log), [after](logs/mnist-numpy_gradcheck_fixed.log)).
+**Wrong gradient in the NumPy network.** The gradient function was defined as `f(Z1, A1, A2, _, ...)` but called as `f(Z1, A1, Z2, A2, ...)`. As a result, the output-layer error was computed from the logits instead of the softmax probabilities (`dZ2 = Z2 - y` instead of `A2 - y`). The network still learned, which hid the bug. The 2025 run reached 91.84% training accuracy after 1,000 full-batch steps and was still rising slowly ([log](logs/mnist-numpy_original.log)). With mini-batch SGD for 20 epochs, the wrong gradient gave 94.68% (lr 0.05, [log](logs/mnist-numpy_iter3_lr0.05_val.log)) and 91.82% (lr 0.3, [log](logs/mnist-numpy_iter3_lr0.3_val.log)) validation accuracy; the fixed one gave 97.22% ([log](logs/mnist-numpy_iter4_gradfix_lr0.05_val.log)) and 97.50% ([log](logs/mnist-numpy_iter4_gradfix_lr0.3_val.log)). The [learning curves](#learning-curves) show the lr 0.3 pair. `gradcheck.py` fails on the 2025 code and passes after the fix ([before](logs/mnist-numpy_gradcheck_original.log), [after](logs/mnist-numpy_gradcheck_fixed.log)).
 
 **One-hot encoding with a data-dependent width.** `np.zeros((Y.size, Y.max() + 1))` worked with full-batch training but crashed with mini-batches whenever a batch had no digit 9 ([log](logs/mnist-numpy_iter2_minibatch_crash.log)). The width is now fixed at 10.
 
@@ -61,9 +63,23 @@ The first commit, [`d2890b0`](../../commit/d2890b0), is the 2025 code exactly as
 | CIFAR-100, 2025 | 50 | AdamW 1e-3 | – | 55.11% | ~3 h* | [log](logs/cifar100_original.log) |
 | CIFAR-100, 2026 | 15 | AdamW 1e-3, cosine | 46.32% | **46.19%** | 46 min | [log](logs/cifar100_improved_test.log) |
 
+Times are wall-clock times from the logs; some runs shared the CPU with other jobs, so treat them as rough.
+
 \* Sum of the epoch times. One epoch stalled for about 6 h (cause unknown), so the wall clock in the log is longer.
 
 The CIFAR-10 gain (+1.86 points) comes from one run per version. Seed variance was not measured, so treat it as indicative only.
+
+### Learning curves
+
+Drawn from the logs above by [`scripts/plot_curves.py`](scripts/plot_curves.py).
+
+![MNIST: validation accuracy per epoch, fixed gradient vs wrong gradient, lr 0.3](docs/mnist_curves.png)
+
+![CIFAR-10 2026 run: training and validation accuracy per epoch](docs/cifar10_curves.png)
+
+![CIFAR-100 2026 run: training and validation accuracy per epoch, 15 epochs](docs/cifar100_curves.png)
+
+The CNN training accuracy is measured during each epoch, on augmented images and with dropout active, so it is mostly below validation accuracy. The CIFAR-100 curve is still rising at epoch 15.
 
 ## Run it
 
@@ -77,6 +93,9 @@ python mnist-numpy/gradcheck.py mnist-numpy/mnist.py
 python mnist-numpy/mnist.py --epochs 20 --lr 0.3 --batch-size 64 --seed 42 --test
 python cifar10/cifar10.py   --epochs 20 --seed 42 --test
 python cifar100/cifar100.py --epochs 15 --seed 42 --test
+
+python scripts/mnist_baseline.py --test   # baselines for the MNIST table
+python scripts/plot_curves.py             # redraws docs/*_curves.png from logs/ (needs matplotlib)
 ```
 
 Omit `--test` to see validation accuracy only. Datasets download automatically through `tf.keras.datasets` (MNIST 11 MB, CIFAR about 170 MB each).
@@ -85,7 +104,7 @@ Tested with Python 3.12.16, TensorFlow 2.21.0 and NumPy 2.5.5 on Windows 11, CPU
 
 Code comments and log output are partly in Lithuanian.
 
-To run the 2025 version of a script: `git show d2890b0:cifar10/cifar10.py > cifar10_2025.py`. The original MNIST script expects a Kaggle `mnist_train.csv`, which is not included.
+To run the 2025 version of a script: `git show 2025-original:cifar10/cifar10.py > cifar10_2025.py`. The original MNIST script expects a Kaggle `mnist_train.csv`, which is not included.
 
 ## Limitations
 
