@@ -1,0 +1,32 @@
+# what: extra seed run for mean and standard deviation; same code, split rule and hyperparameters as the seed-42 run in the README; no tuning; test set evaluated once
+# cmd: <venv>/Scripts/python.exe mnist-numpy/mnist.py --epochs 20 --lr 0.3 --batch-size 64 --seed 3 --test
+# commit: 78647d0
+# env: Python 3.12.16, tensorflow 2.21.0, numpy 2.5.5, Windows 11, Intel Core Ultra 5 125H (CPU only, no GPU), OPENBLAS_NUM_THREADS=1; runs executed one after another (light git/npm work ran alongside some of them)
+# start: 2026-11-28T19:48:42+02:00
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795888123.020226    4772 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795888124.945384    4772 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+Epocha 1: treniravimo 92.63%, validacijos 92.30%
+Epocha 2: treniravimo 96.69%, validacijos 96.08%
+Epocha 3: treniravimo 97.14%, validacijos 96.04%
+Epocha 4: treniravimo 97.78%, validacijos 96.82%
+Epocha 5: treniravimo 98.07%, validacijos 96.80%
+Epocha 6: treniravimo 98.45%, validacijos 96.88%
+Epocha 7: treniravimo 98.80%, validacijos 97.14%
+Epocha 8: treniravimo 98.63%, validacijos 96.92%
+Epocha 9: treniravimo 98.99%, validacijos 97.22%
+Epocha 10: treniravimo 98.28%, validacijos 96.24%
+Epocha 11: treniravimo 97.18%, validacijos 95.50%
+Epocha 12: treniravimo 99.36%, validacijos 97.12%
+Epocha 13: treniravimo 99.13%, validacijos 97.12%
+Epocha 14: treniravimo 99.40%, validacijos 96.98%
+Epocha 15: treniravimo 99.11%, validacijos 96.64%
+Epocha 16: treniravimo 99.52%, validacijos 97.28%
+Epocha 17: treniravimo 99.52%, validacijos 97.06%
+Epocha 18: treniravimo 99.68%, validacijos 97.16%
+Epocha 19: treniravimo 99.69%, validacijos 96.98%
+Epocha 20: treniravimo 99.73%, validacijos 96.98%
+Validacijos tikslumas: 96.98%
+TESTO tikslumas: 97.51%
+# end: 2026-11-28T19:49:02+02:00, wall time 20 s, exit code 0

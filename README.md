@@ -8,7 +8,7 @@ The 2025 code is mine. The 2026 fixes were made by Claude Code.
 
 A two-layer network in plain NumPy for MNIST. Keras CNNs for CIFAR-10 and CIFAR-100. Two bugs were found and fixed; both are explained under [Fixes in 2026](#fixes-in-2026).
 
-MNIST 97.29%, CIFAR-10 80.11%. Test accuracy, single run, seed 42, CPU only.
+MNIST 97.29%, CIFAR-10 80.11%. Test accuracy, seed 42, CPU only. Over four seeds: MNIST 97.36 ± 0.13%, CIFAR-10 80.00 ± 0.29% ([seeds](#seed-variation)).
 
 [Results](#detailed-results) · [Run it](#run-it) · [Limitations](#limitations)
 
@@ -47,7 +47,7 @@ The first commit, [`d2890b0`](../../commit/d2890b0) (tag `2025-original`), is th
 
 ## Evaluation protocol
 
-- **Splits:** official train/test; 5,000 training images held out for validation (seed 42).
+- **Splits:** official train/test; 5,000 training images held out for validation (seed 42). The seed also picks which images are held out, so seeds 1–3 use different validation images.
 - **Model selection:** on validation only. For MNIST, learning rates 0.05, 0.1 and 0.3 were compared over 20 epochs (validation accuracy 97.22%, 97.34%, 97.50%) and 0.3 was chosen. The CIFAR settings were fixed in advance and not tuned.
 - **Test set:** evaluated once per configuration with the final-epoch weights; no checkpoint selection.
 - **2025 runs:** the original code, run unmodified on the same machine in 2026. Those runs used fixed epochs with no early stopping, so their final number was not picked on the test set, even though the test set was shown during training.
@@ -67,7 +67,18 @@ Times are wall-clock times from the logs; some runs shared the CPU with other jo
 
 \* Sum of the epoch times. One epoch stalled for about 6 h (cause unknown), so the wall clock in the log is longer.
 
-The CIFAR-10 gain (+1.86 points) comes from one run per version. Seed variance was not measured, so treat it as indicative only.
+### Seed variation
+
+Same code, split rule and hyperparameters; only `--seed` changes (initialisation, shuffling, augmentation and the validation split). No tuning; the test set evaluated once per run. Mean ± sample standard deviation over the four seeds.
+
+| Run | Seed 42 | Seed 1 | Seed 2 | Seed 3 | Mean ± sd |
+|---|---:|---:|---:|---:|---:|
+| MNIST, 2026, test | 97.29% | 97.42% | 97.22% | 97.51% | **97.36 ± 0.13%** |
+| CIFAR-10, 2026, test | 80.11% | 79.58% | 80.23% | 80.09% | **80.00 ± 0.29%** |
+
+Logs: MNIST [1](logs/mnist-numpy_seed1.log), [2](logs/mnist-numpy_seed2.log), [3](logs/mnist-numpy_seed3.log); CIFAR-10 [1](logs/cifar10_seed1.log), [2](logs/cifar10_seed2.log), [3](logs/cifar10_seed3.log). Each extra run took about 21 s (MNIST) and 27 min (CIFAR-10).
+
+The 2026 CIFAR-10 code averages 1.75 points above the single 2025 run (78.25%). The 2025 code was run with one seed only, so its own spread is unknown.
 
 ### Learning curves
 
@@ -109,7 +120,7 @@ To run the 2025 version of a script: `git show 2025-original:cifar10/cifar10.py 
 ## Limitations
 
 - MNIST and CIFAR are small, clean benchmarks, so the numbers say little about real-world images.
-- Each number comes from a single run with one seed.
+- The main table uses seed 42. MNIST and CIFAR-10 (2026 code) were also run with seeds 1–3; CIFAR-100 and the 2025 code were run once.
 - CIFAR-100 was trained for only 15 epochs in 2026; a full 50-epoch run would take about 2.5 h on this CPU.
 - The CNNs were not tuned beyond the learning-rate schedule.
 
