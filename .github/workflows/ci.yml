@@ -1,0 +1,15 @@
+name: gradcheck
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  gradcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # gradcheck.py only needs NumPy: it reads the NumPy functions out of mnist.py
+      - run: pip install numpy==2.5.5
+      - run: python mnist-numpy/gradcheck.py mnist-numpy/mnist.py
