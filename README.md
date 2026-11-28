@@ -2,7 +2,13 @@
 
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![TensorFlow 2.21](https://img.shields.io/badge/tensorflow-2.21-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Image classifiers I wrote in 2025 while learning deep learning: a two-layer neural network in plain NumPy for MNIST, and Keras CNNs for CIFAR-10 and CIFAR-100. In 2026 they were re-run, two bugs were found and fixed, and a proper validation protocol was added.
+Image classifiers I wrote in 2025, re-run and fixed in 2026. Every number below links to a log.
+
+A two-layer network in plain NumPy for MNIST. Keras CNNs for CIFAR-10 and CIFAR-100. Two bugs were found and fixed; both are explained under [Fixes in 2026](#fixes-in-2026).
+
+MNIST 97.29%, CIFAR-10 80.11%. Test accuracy, single run, seed 42, CPU only.
+
+[Results](#detailed-results) · [Run it](#run-it) · [Limitations](#limitations)
 
 | Dataset | Model | Params | 2025 code | 2026 code |
 |---|---|---:|---:|---:|
@@ -10,18 +16,10 @@ Image classifiers I wrote in 2025 while learning deep learning: a two-layer neur
 | CIFAR-10 | CNN, 8 conv layers | 1.7 M | 78.25% | **80.11%** |
 | CIFAR-100 | CNN, 8 conv layers, wider | 7.4 M | 55.11% (50 epochs) | 46.19% (15 epochs)² |
 
-Test accuracy on the official test sets, single run, seed 42, CPU only (Intel Core Ultra 5 125H). Every number links to a log in [`logs/`](logs/).
+Official test sets, measured on an Intel Core Ultra 5 125H. Logs are in [`logs/`](logs/).
 
 ¹ The 2025 script only printed training accuracy (91.84%).
 ² The 2026 run was cut to 15 epochs to fit the CPU time, so this row does not compare like with like.
-
-## Contents
-- [Projects](#projects)
-- [Fixes in 2026](#fixes-in-2026)
-- [Evaluation protocol](#evaluation-protocol)
-- [Detailed results](#detailed-results)
-- [Run it](#run-it)
-- [Limitations](#limitations)
 
 ## Projects
 
