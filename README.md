@@ -75,7 +75,7 @@ Every change is in its own commit and is explained in [`CHANGES.md`](CHANGES.md)
 
 ## Provenance and AI assistance
 - Original code (first commit `d2890b0`): written by Vilius Jančiauskas in 2025.
-- The 2026 changes (bug fixes, validation splits, schedules, `gradcheck.py`, `requirements.txt`, this README and `CHANGES.md`) were made with Claude Code, an AI coding assistant. They are listed in `CHANGES.md` and the commit history.
+- The 2026 changes (bug fixes, validation splits, schedules, `gradcheck.py`, `requirements.txt`, this README and `CHANGES.md`) are listed in `CHANGES.md` and the commit history.
 - Not included: a Keras CNN-ensemble script from the same 2025 folder. It was written with AI assistance and does not belong in a repository of 2025 code.
 
 ## Licence
