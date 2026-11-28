@@ -1,4 +1,4 @@
-# what: IMPROVED: commit 86dc80b (seeded 5000-image validation split + cosine LR decay), epochs cut 50->15 to fit the session time budget; settings fixed before the run, no tuning; test set evaluated once at the end
+# what: IMPROVED: commit f3d9af6 (seeded 5000-image validation split + cosine LR decay), epochs cut 50->15 to fit the session time budget; settings fixed before the run, no tuning; test set evaluated once at the end
 # cmd: <venv>/Scripts/python.exe cifar100/cifar100.py --epochs 15 --seed 42 --test
 # env: Python 3.12.16, tensorflow 2.21.0, numpy 2.5.5, Windows 11, Intel Core Ultra 5 125H (CPU only, no GPU), OPENBLAS_NUM_THREADS=4
 # start: 2026-11-28T10:44:12+02:00

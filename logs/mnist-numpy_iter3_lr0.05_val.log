@@ -1,4 +1,4 @@
-# what: iteration 3 (lr sweep): commit def740f, 20 epochs, lr 0.05, batch 64; validation only
+# what: iteration 3 (lr sweep): commit a12770a, 20 epochs, lr 0.05, batch 64; validation only
 # cmd: <venv>/Scripts/python.exe mnist-numpy/mnist.py --epochs 20 --lr 0.05 --batch-size 64 --seed 42
 # env: Python 3.12.16, tensorflow 2.21.0, numpy 2.5.5, Windows 11, Intel Core Ultra 5 125H (CPU only, no GPU), OPENBLAS_NUM_THREADS=1; ran concurrently with another run, wall time not representative
 # start: 2026-11-28T01:08:27+02:00
