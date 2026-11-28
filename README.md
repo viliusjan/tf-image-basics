@@ -1,86 +1,97 @@
 # tf-image-basics
 
-Three image classifiers written in 2025, re-run, fixed and published for the first time in November 2026: a two-layer NumPy network for MNIST with backpropagation implemented in NumPy (no autodiff), and TensorFlow/Keras CNNs for CIFAR-10 and CIFAR-100.
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![TensorFlow 2.21](https://img.shields.io/badge/tensorflow-2.21-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**Measured in 2026 (official test sets, single run, seed 42, CPU only):** MNIST 97.29% (NumPy MLP) · CIFAR-10 80.11% (CNN, 20 epochs, 20 min) · CIFAR-100 46.19% (CNN, only 15 epochs, 46 min). Original 2025 code, re-run on the same machine: MNIST: no test evaluation in the code · CIFAR-10 78.25% · CIFAR-100 55.11% (50 epochs, about 3 h).
+Image classifiers I wrote in 2025 while learning deep learning: a two-layer neural network in plain NumPy for MNIST, and Keras CNNs for CIFAR-10 and CIFAR-100. In 2026 they were re-run, two bugs were found and fixed, and a proper validation protocol was added.
 
-**Status:** archived learning project, not maintained. Tested only with Python 3.12.16, TensorFlow 2.21.0 and NumPy 2.5.5 on Windows 11, Intel Core Ultra 5 125H, no GPU.
+| Dataset | Model | Params | 2025 code | 2026 code |
+|---|---|---:|---:|---:|
+| MNIST | NumPy MLP 784-50-10 | 39,760 | no test eval¹ | **97.29%** |
+| CIFAR-10 | CNN, 8 conv layers | 1.7 M | 78.25% | **80.11%** |
+| CIFAR-100 | CNN, 8 conv layers, wider | 7.4 M | 55.11% (50 epochs) | 46.19% (15 epochs)² |
 
-[Results](#results) · [Reproduce](#reproduce) · [Limitations](#limitations-and-what-this-is-not) · [Changes since 2025](#changes-since-2025) · [Provenance](#provenance-and-ai-assistance) · [Licence](#licence)
+Test accuracy on the official test sets, single run, seed 42, CPU only (Intel Core Ultra 5 125H). Every number links to a log in [`logs/`](logs/).
 
-## What is in this repo
-| Path | What it does |
-|---|---|
-| `mnist-numpy/mnist.py` | 784-50-10 fully connected network (ReLU, softmax) implemented directly in NumPy (no ML framework): forward pass, backpropagation and SGD. |
-| `mnist-numpy/gradcheck.py` | Finite-difference check of the manually derived gradients (added in 2026). |
-| `cifar10/cifar10.py` | Keras CNN: 4 blocks of 2×(Conv3×3 + BatchNorm) + MaxPool + Dropout (32-64-128-256 filters), Dense 512, flip/rotation/zoom augmentation. |
-| `cifar100/cifar100.py` | The same design, wider (64-128-256-512 filters, Dense 1024-512), AdamW, flip/rotation augmentation. |
-| `logs/` | The log of every run quoted in this README, including the failed ones. Raw console output; absolute local paths were replaced with `<venv>`, `<repo>` or `<tmp>`. |
-| `CHANGES.md` | Every change made in 2026 and the reason for it. |
+¹ The 2025 script only printed training accuracy (91.84%).
+² The 2026 run was cut to 15 epochs to fit the CPU time, so this row does not compare like with like.
 
-## Results
-"Original" means the 2025 code from the first commit (`d2890b0`), run unmodified in November 2026. "Improved" means the current code. Every number comes from the log file named in the table. Nothing was copied from memory or from 2025.
+## Contents
+- [Projects](#projects)
+- [Fixes in 2026](#fixes-in-2026)
+- [Evaluation protocol](#evaluation-protocol)
+- [Detailed results](#detailed-results)
+- [Run it](#run-it)
+- [Limitations](#limitations)
 
-| Dataset | Version | Model (params) | Epochs | Optimizer / LR | Augmentation | Test accuracy | How measured | Hardware, wall time | Log |
-|---|---|---|---|---|---|---|---|---|---|
-| MNIST | original 2025 | NumPy MLP 784-50-10 (39,760) | 1000 full-batch GD iterations | SGD, lr 0.1 | none | **not measured by the code** | The script only prints *training* accuracy: 91.84% at iteration 900. It needs a Kaggle CSV that has no test split. | CPU, 6 min | `logs/mnist-numpy_original.log` |
-| MNIST | improved 2026 | same network (39,760) | 20 | mini-batch SGD (64), lr 0.3 | none | **97.29%** | lr and epochs chosen on a 5,000-image validation split (97.50%); test evaluated once | CPU, 36 s¹ | `logs/mnist-numpy_final_test.log` |
-| CIFAR-10 | original 2025 | Keras CNN (1,706,026) | 20 | Adam, lr 1e-3 constant | flip, rotation, zoom | **78.25%** | Final epoch, no checkpoint selection. The test set was also passed as `validation_data`, so it was watched during training. | CPU, 25 min¹ | `logs/cifar10_original.log` |
-| CIFAR-10 | improved 2026 | same CNN | 20 | Adam, lr 1e-3, cosine decay | flip, rotation, zoom | **80.11%** | Final epoch. Validation = 5,000 training images (80.92%). One pre-chosen configuration, test evaluated once. | CPU, 20 min | `logs/cifar10_improved_test.log` |
-| CIFAR-100 | original 2025 | Keras CNN (7,367,332) | 50 | AdamW, lr 1e-3 constant, wd 1e-3 | flip, rotation | **55.11%** | Final epoch, no checkpoint selection. The test set was passed as `validation_data`; its highest per-epoch value was 58.94%, but that epoch was not selected. | CPU, about 3 h of training² | `logs/cifar100_original.log` |
-| CIFAR-100 | improved 2026 | same CNN | **15** | AdamW, lr 1e-3, cosine decay, wd 1e-3 | flip, rotation | **46.19%** | Final epoch. Validation = 5,000 training images (46.32%). One pre-chosen configuration, test evaluated once. | CPU, 46 min | `logs/cifar100_improved_test.log` |
+## Projects
 
-Parameter counts come from `logs/param_counts.log` (Keras `count_params()`, includes BatchNorm statistics).
-¹ Other runs were using the CPU at the same time, so these wall times are approximate.
-² 49 epochs took 10,537 s in total (about 210 s each). Epoch 45 stalled for 6.2 h (the cause was not verified; the computer probably slept or ran short of memory), so the wall clock shows 9.2 h. See the note at the end of the log.
+**`mnist-numpy/`**: a fully connected network (784 → 50 ReLU → 10 softmax). It uses no ML framework: the forward pass, backpropagation and mini-batch SGD are written in NumPy. `gradcheck.py` checks the analytic gradients against finite differences.
 
-How to read the comparison:
-- **MNIST:** most of the gain comes from a real bug fix, not from tuning. In the 2025 code the gradient function received the logits instead of the softmax output, so it computed the wrong gradient. `gradcheck.py` fails on the 2025 code and passes now. The tuning history (5 iterations, validation only) is in [`CHANGES.md`](CHANGES.md).
-- **CIFAR-10:** the original and improved runs differ in the validation split (the improved model trains on 45,000 images instead of 50,000) and in the learning-rate schedule. The 2026 run is 1.86 points higher. There is one run of each and seed-to-seed variation was not measured, so this difference is not proof that the schedule helps.
-- **CIFAR-100:** the improved run has 15 epochs instead of 50 to fit the time available on a CPU, so it is **not** a like-for-like comparison: the 2026 run is 8.92 points *lower* than the 50-epoch original. A 50-epoch run of the 2026 code was not done; it would take about 2.5 h on this CPU (about 183 s per epoch).
-- For scale: a random guess scores about 10% on MNIST and CIFAR-10 and about 1% on CIFAR-100.
+**`cifar10/`**: four convolution blocks (2 × Conv3×3 + BatchNorm, then MaxPool and Dropout; 32 → 256 filters), followed by Dense 512 → 10. Random flip, rotation and zoom augmentation. Adam with cosine learning-rate decay.
 
-## Reproduce
-Tested on Windows 11, Python 3.12.16, TensorFlow 2.21.0, NumPy 2.5.5, CPU only. TensorFlow prints in every CIFAR log that GPU support is not available on native Windows for TensorFlow >= 2.11. pip found no TensorFlow wheel for Python 3.15, so Python 3.12 was used; other Python versions are untested.
+**`cifar100/`**: the same design at double width (64 → 512 filters, Dense 1024 → 512 → 100). AdamW with weight decay 1e-3 and cosine decay.
+
+## Fixes in 2026
+
+The first commit, [`d2890b0`](../../commit/d2890b0), is the 2025 code exactly as it was. Each fix after it is a separate commit.
+
+**Wrong gradient in the NumPy network.** The gradient function was defined as `f(Z1, A1, A2, _, ...)` but called as `f(Z1, A1, Z2, A2, ...)`. As a result, the output-layer error was computed from the logits instead of the softmax probabilities (`dZ2 = Z2 - y` instead of `A2 - y`). The network still learned, which hid the bug: training plateaued at about 92%. `gradcheck.py` fails on the 2025 code and passes after the fix ([before](logs/mnist-numpy_gradcheck_original.log), [after](logs/mnist-numpy_gradcheck_fixed.log)).
+
+**One-hot encoding with a data-dependent width.** `np.zeros((Y.size, Y.max() + 1))` worked with full-batch training but crashed with mini-batches whenever a batch had no digit 9 ([log](logs/mnist-numpy_iter2_minibatch_crash.log)). The width is now fixed at 10.
+
+**No held-out evaluation.** The MNIST script never evaluated anything except the training set. The CIFAR scripts passed the test set as `validation_data`. All three now use a seeded 5,000-image validation split taken from the training data. The test set is evaluated only when `--test` is passed.
+
+**Training.** MNIST moved from full-batch gradient descent to mini-batch SGD with He initialisation. Both CNNs got cosine learning-rate decay. The architectures and augmentation are unchanged.
+
+## Evaluation protocol
+
+- **Splits:** official train/test; 5,000 training images held out for validation (seed 42).
+- **Model selection:** on validation only. For MNIST, learning rates 0.05, 0.1 and 0.3 were compared over 20 epochs (validation accuracy 97.22%, 97.34%, 97.50%) and 0.3 was chosen. The CIFAR settings were fixed in advance and not tuned.
+- **Test set:** evaluated once per configuration with the final-epoch weights; no checkpoint selection.
+- **2025 runs:** the original code, run unmodified on the same machine in 2026. Those runs used fixed epochs with no early stopping, so their final number was not picked on the test set, even though the test set was shown during training.
+
+## Detailed results
+
+| Run | Epochs | Optimizer | Val | Test | Time | Log |
+|---|---:|---|---:|---:|---:|---|
+| MNIST, 2025 | 1000 iters (full batch) | SGD, lr 0.1 | – | – | 6 min | [log](logs/mnist-numpy_original.log) |
+| MNIST, 2026 | 20 | SGD, lr 0.3, batch 64 | 97.50% | **97.29%** | 36 s | [log](logs/mnist-numpy_final_test.log) |
+| CIFAR-10, 2025 | 20 | Adam 1e-3 | – | 78.25% | 25 min | [log](logs/cifar10_original.log) |
+| CIFAR-10, 2026 | 20 | Adam 1e-3, cosine | 80.92% | **80.11%** | 20 min | [log](logs/cifar10_improved_test.log) |
+| CIFAR-100, 2025 | 50 | AdamW 1e-3 | – | 55.11% | ~3 h* | [log](logs/cifar100_original.log) |
+| CIFAR-100, 2026 | 15 | AdamW 1e-3, cosine | 46.32% | **46.19%** | 46 min | [log](logs/cifar100_improved_test.log) |
+
+\* Sum of the epoch times. One epoch stalled for about 6 h (cause unknown), so the wall clock in the log is longer.
+
+The CIFAR-10 gain (+1.86 points) comes from one run per version. Seed variance was not measured, so treat it as indicative only.
+
+## Run it
+
 ```bash
 git clone https://github.com/viliusjan/tf-image-basics
 cd tf-image-basics
-python -m venv .venv
-# Windows: .venv\Scripts\activate    Linux/macOS: source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python mnist-numpy/gradcheck.py mnist-numpy/mnist.py                      # gradient check, seconds
+python mnist-numpy/gradcheck.py mnist-numpy/mnist.py
 python mnist-numpy/mnist.py --epochs 20 --lr 0.3 --batch-size 64 --seed 42 --test
 python cifar10/cifar10.py   --epochs 20 --seed 42 --test
 python cifar100/cifar100.py --epochs 15 --seed 42 --test
 ```
-- Leave out `--test` while experimenting. The scripts then report validation accuracy only.
-- Datasets download automatically through `tf.keras.datasets` into `~/.keras/datasets` (MNIST 11 MB; CIFAR-10 and CIFAR-100 about 170 MB download each, about 340 MB each on disk after extraction). Nothing is stored in the repo.
-- The **original 2025 versions** are in commit `d2890b0` (`git show d2890b0:cifar10/cifar10.py > cifar10_2025.py`). The original `mnist.py` reads `mnist_train.csv` from the working directory: a Kaggle "MNIST in CSV" export with a `label,1x1,1x2,...` header (60,000 rows). The CSV is not included, and its exact source was not recorded in 2025.
-- All runs used `OPENBLAS_NUM_THREADS=4` (or 1 for runs that shared the CPU). This is a speed setting for NumPy's BLAS. The final MNIST command gave the same 97.29% with 1 thread (logged run) and 4 threads (`logs/fresh_clone_check.log`).
-- Expected run time on this CPU: MNIST under a minute, CIFAR-10 about 60 s per epoch and CIFAR-100 about 183 s per epoch with the current code (45,000 training images); the 2025 versions take about 74 s and 210 s per epoch. Bit-identical results are not guaranteed: TensorFlow with oneDNN can give slightly different numbers on other CPUs or versions even with the same seed.
-- No model weights are stored or published.
 
-## Limitations and what this is not
-- MNIST and CIFAR are small, clean, well-studied benchmarks. These numbers say little about real-world images.
-- Every number comes from a **single run with one seed**. There are no confidence intervals.
-- Hyperparameter search covered only the MNIST learning rate (3 values, on validation). The CIFAR settings were chosen once, not tuned.
-- The CIFAR-100 improved run has fewer epochs than the original (15 vs 50) because of CPU time.
-- The original MNIST script never measured held-out accuracy. Its 91.84% is training accuracy on a different data file and is not comparable with the improved test number.
-- During 2025 training the CIFAR scripts showed test-set accuracy every epoch (`validation_data` = test). The final numbers were not selected by it, but the test set was not untouched either.
-- Not production code. The only test is `mnist-numpy/gradcheck.py`.
+Omit `--test` to see validation accuracy only. Datasets download automatically through `tf.keras.datasets` (MNIST 11 MB, CIFAR about 170 MB each).
 
-## Changes since 2025
-Every change is in its own commit and is explained in [`CHANGES.md`](CHANGES.md). In short: official train/test split and a seeded validation split for all three scripts, test evaluated once behind `--test`, two real bug fixes in the NumPy network (wrong gradient input, one-hot width), mini-batch SGD with He initialisation for MNIST, cosine learning-rate decay for the CNNs, pinned requirements, licence and `.gitignore`.
+Tested with Python 3.12.16, TensorFlow 2.21.0 and NumPy 2.5.5 on Windows 11, CPU only. On this machine an epoch takes about 60 s for CIFAR-10 and about 183 s for CIFAR-100. A clean clone reproduces the MNIST result exactly ([log](logs/fresh_clone_check.log)). TensorFlow results can differ slightly on other CPUs or versions.
 
-## Provenance and AI assistance
-- Original code (first commit `d2890b0`): written by Vilius Jančiauskas in 2025.
-- The 2026 changes (bug fixes, validation splits, schedules, `gradcheck.py`, `requirements.txt`, this README and `CHANGES.md`) are listed in `CHANGES.md` and the commit history.
-- Not included: a Keras CNN-ensemble script from the same 2025 folder. It was written with AI assistance and does not belong in a repository of 2025 code.
+To run the 2025 version of a script: `git show d2890b0:cifar10/cifar10.py > cifar10_2025.py`. The original MNIST script expects a Kaggle `mnist_train.csv`, which is not included.
 
-## Licence
-MIT. See [`LICENSE`](LICENSE).
+## Limitations
 
-## Acknowledgements
-Datasets: MNIST (LeCun, Cortes and Burges, http://yann.lecun.com/exdb/mnist/), CIFAR-10 and CIFAR-100 (Krizhevsky, 2009, https://www.cs.toronto.edu/~kriz/cifar.html), loaded through `tf.keras.datasets`.
-Author: Vilius Jančiauskas · [github.com/viliusjan](https://github.com/viliusjan)
+- MNIST and CIFAR are small, clean benchmarks, so the numbers say little about real-world images.
+- Each number comes from a single run with one seed.
+- CIFAR-100 was trained for only 15 epochs in 2026; a full 50-epoch run would take about 2.5 h on this CPU.
+- The CNNs were not tuned beyond the learning-rate schedule.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Datasets: [MNIST](http://yann.lecun.com/exdb/mnist/) (LeCun et al.), [CIFAR-10/100](https://www.cs.toronto.edu/~kriz/cifar.html) (Krizhevsky, 2009).

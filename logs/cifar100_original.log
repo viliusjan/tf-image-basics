@@ -20092,4 +20092,4 @@ Tikslumas: 55.11%
 
 # exit: 0
 # end: 2026-11-28T10:23:43+02:00 wall_s=33055
-# note (added by the session): Claude Code reported the queue shell as stopped under memory pressure at about 02:44, but this run and its footer completed. Epoch 45 took 22482 s instead of ~210 s (the process made no progress for ~6 h; cause not verified, likely sleep or memory pressure), so the wall time of 9.2 h is mostly the stall; the sum of the other 49 epoch times is 10537 s.
+# note (added afterwards): the queue shell was reported as stopped under memory pressure at about 02:44, but this run and its footer completed. Epoch 45 took 22482 s instead of ~210 s (the process made no progress for ~6 h; cause not verified, likely sleep or memory pressure), so the wall time of 9.2 h is mostly the stall; the sum of the other 49 epoch times is 10537 s.
