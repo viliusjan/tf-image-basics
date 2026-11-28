@@ -1,6 +1,6 @@
 # tf-image-basics
 
-Three image classifiers from 2025, re-run and fixed in 2026: a two-layer NumPy network for MNIST with hand-written backprop, and TensorFlow/Keras CNNs for CIFAR-10 and CIFAR-100.
+Three image classifiers written in 2025, re-run, fixed and published for the first time in November 2026: a two-layer NumPy network for MNIST with backpropagation implemented in NumPy (no autodiff), and TensorFlow/Keras CNNs for CIFAR-10 and CIFAR-100.
 
 **Measured in 2026 (official test sets, single run, seed 42, CPU only):** MNIST 97.29% (NumPy MLP) · CIFAR-10 80.11% (CNN, 20 epochs, 20 min) · CIFAR-100 46.19% (CNN, only 15 epochs, 46 min). Original 2025 code, re-run on the same machine: MNIST: no test evaluation in the code · CIFAR-10 78.25% · CIFAR-100 55.11% (50 epochs, about 3 h).
 
@@ -11,8 +11,8 @@ Three image classifiers from 2025, re-run and fixed in 2026: a two-layer NumPy n
 ## What is in this repo
 | Path | What it does |
 |---|---|
-| `mnist-numpy/mnist.py` | 784-50-10 fully connected network (ReLU, softmax) in plain NumPy: forward pass, backprop and SGD written by hand. |
-| `mnist-numpy/gradcheck.py` | Finite-difference check of the hand-written gradients (added in 2026). |
+| `mnist-numpy/mnist.py` | 784-50-10 fully connected network (ReLU, softmax) implemented directly in NumPy (no ML framework): forward pass, backpropagation and SGD. |
+| `mnist-numpy/gradcheck.py` | Finite-difference check of the manually derived gradients (added in 2026). |
 | `cifar10/cifar10.py` | Keras CNN: 4 blocks of 2×(Conv3×3 + BatchNorm) + MaxPool + Dropout (32-64-128-256 filters), Dense 512, flip/rotation/zoom augmentation. |
 | `cifar100/cifar100.py` | The same design, wider (64-128-256-512 filters, Dense 1024-512), AdamW, flip/rotation augmentation. |
 | `logs/` | The log of every run quoted in this README, including the failed ones. Raw console output; absolute local paths were replaced with `<venv>`, `<repo>` or `<tmp>`. |
@@ -41,7 +41,7 @@ How to read the comparison:
 - A random guess would score 10% on MNIST and CIFAR-10 and 1% on CIFAR-100, since the test sets are balanced.
 
 ## Reproduce
-Tested on Windows 11, Python 3.12.16, TensorFlow 2.21.0, NumPy 2.5.5, CPU only (TensorFlow ≥ 2.11 does not use a GPU on native Windows). pip found no TensorFlow wheel for Python 3.15, so Python 3.12 was used; other Python versions are untested.
+Tested on Windows 11, Python 3.12.16, TensorFlow 2.21.0, NumPy 2.5.5, CPU only. TensorFlow prints in every CIFAR log that GPU support is not available on native Windows for TensorFlow >= 2.11. pip found no TensorFlow wheel for Python 3.15, so Python 3.12 was used; other Python versions are untested.
 ```bash
 git clone https://github.com/viliusjan/tf-image-basics
 cd tf-image-basics
@@ -55,7 +55,7 @@ python cifar10/cifar10.py   --epochs 20 --seed 42 --test
 python cifar100/cifar100.py --epochs 15 --seed 42 --test
 ```
 - Leave out `--test` while experimenting. The scripts then report validation accuracy only.
-- Datasets download automatically through `tf.keras.datasets` into `~/.keras/datasets` (MNIST ~11 MB, CIFAR-10 and CIFAR-100 ~170 MB each). Nothing is stored in the repo.
+- Datasets download automatically through `tf.keras.datasets` into `~/.keras/datasets` (MNIST 11 MB; CIFAR-10 and CIFAR-100 about 170 MB download each, about 340 MB each on disk after extraction). Nothing is stored in the repo.
 - The **original 2025 versions** are in commit `d2890b0` (`git show d2890b0:cifar10/cifar10.py > cifar10_2025.py`). The original `mnist.py` reads `mnist_train.csv` from the working directory: a Kaggle "MNIST in CSV" export with a `label,1x1,1x2,...` header (60,000 rows). The CSV is not included, and its exact source was not recorded in 2025.
 - All runs used `OPENBLAS_NUM_THREADS=4` (or 1 for runs that shared the CPU). With the default thread count, the NumPy MNIST script was much slower on this hybrid CPU. The setting affects speed only.
 - Expected run time on this CPU: MNIST under a minute, CIFAR-10 about 60 s per epoch and CIFAR-100 about 183 s per epoch with the current code (45,000 training images); the 2025 versions take about 74 s and 210 s per epoch. Bit-identical results are not guaranteed: TensorFlow with oneDNN can give slightly different numbers on other CPUs or versions even with the same seed.

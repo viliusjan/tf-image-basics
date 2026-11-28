@@ -8,7 +8,7 @@ All logs referenced below are in [`logs/`](logs/).
 - Added `requirements.txt` with pinned versions, `LICENSE` (MIT) and `.gitignore` (datasets, model files and virtual environments are not committed).
 - Added a `--seed` option (default 42) and a `--test` flag. The test set is now evaluated only when `--test` is passed, after the settings were chosen on the validation split.
 
-## `mnist-numpy/mnist.py` (NumPy, two-layer network with hand-written backprop)
+## `mnist-numpy/mnist.py` (NumPy, two-layer network, backpropagation implemented in NumPy)
 | Commit | Change | Why |
 |---|---|---|
 | `be86be6` | Load the official MNIST split (60k train / 10k test) through `tf.keras.datasets`, use a seeded 5,000-image validation split, report validation accuracy and evaluate the test set once with `--test`. | The 2025 script read a Kaggle CSV that contained only the training set. It printed training accuracy only, and the 1,000-image dev split it created was never evaluated. |
@@ -16,7 +16,7 @@ All logs referenced below are in [`logs/`](logs/).
 | `def740f` | One-hot encoding always uses 10 columns. | The 2025 code used `Y.max() + 1` columns. A mini-batch without a "9" produced 9 columns and crashed (`logs/mnist-numpy_iter2_minibatch_crash.log`). The same latent bug existed in 2025 but never triggered with full-batch training. |
 | `f5c48fc` | **Bug fix:** the gradient function was defined as `(Z1, A1, A2, _, W2, X, Y)` but called with `(Z1, A1, Z2, A2, ...)`, so it computed `dZ2 = Z2 - one_hot` from the logits instead of the softmax output. Added `gradcheck.py` (finite-difference gradient check). | That gradient is not the cross-entropy gradient, which is why training stalled around 92-95% (iterations 1-3 in `logs/`). `gradcheck.py` fails on the 2025 code (`logs/mnist-numpy_gradcheck_original.log`) and passes after the fix (`logs/mnist-numpy_gradcheck_fixed.log`). |
 
-The network size (784-50-10, ReLU, softmax) and the hand-written forward and backward pass are unchanged apart from the argument-order fix.
+The network size (784-50-10, ReLU, softmax) and the NumPy forward and backward pass are unchanged apart from the argument-order fix.
 
 Tuning, on validation only (5 iterations max):
 1. Evaluation fix with the 2025 hyperparameters: validation 92.10% (`mnist-numpy_iter1_fix-eval_val.log`).
