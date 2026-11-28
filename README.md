@@ -36,9 +36,9 @@ Parameter counts come from `logs/param_counts.log` (Keras `count_params()`, incl
 
 How to read the comparison:
 - **MNIST:** most of the gain comes from a real bug fix, not from tuning. In the 2025 code the gradient function received the logits instead of the softmax output, so it computed the wrong gradient. `gradcheck.py` fails on the 2025 code and passes now. The tuning history (5 iterations, validation only) is in [`CHANGES.md`](CHANGES.md).
-- **CIFAR-10:** the original and improved runs differ in the validation split (the improved model trains on 45,000 images instead of 50,000) and in the learning-rate schedule. The 2026 run is 1.86 points higher. With one run each, this is about the size of normal seed-to-seed variation, which was not measured here, so do not read it as a proven effect of the schedule.
+- **CIFAR-10:** the original and improved runs differ in the validation split (the improved model trains on 45,000 images instead of 50,000) and in the learning-rate schedule. The 2026 run is 1.86 points higher. There is one run of each and seed-to-seed variation was not measured, so this difference is not proof that the schedule helps.
 - **CIFAR-100:** the improved run has 15 epochs instead of 50 to fit the time available on a CPU, so it is **not** a like-for-like comparison: the 2026 run is 8.92 points *lower* than the 50-epoch original. A 50-epoch run of the 2026 code was not done; it would take about 2.5 h on this CPU (about 183 s per epoch).
-- A random guess would score 10% on MNIST and CIFAR-10 and 1% on CIFAR-100, since the test sets are balanced.
+- For scale: a random guess scores about 10% on MNIST and CIFAR-10 and about 1% on CIFAR-100.
 
 ## Reproduce
 Tested on Windows 11, Python 3.12.16, TensorFlow 2.21.0, NumPy 2.5.5, CPU only. TensorFlow prints in every CIFAR log that GPU support is not available on native Windows for TensorFlow >= 2.11. pip found no TensorFlow wheel for Python 3.15, so Python 3.12 was used; other Python versions are untested.
@@ -57,13 +57,13 @@ python cifar100/cifar100.py --epochs 15 --seed 42 --test
 - Leave out `--test` while experimenting. The scripts then report validation accuracy only.
 - Datasets download automatically through `tf.keras.datasets` into `~/.keras/datasets` (MNIST 11 MB; CIFAR-10 and CIFAR-100 about 170 MB download each, about 340 MB each on disk after extraction). Nothing is stored in the repo.
 - The **original 2025 versions** are in commit `d2890b0` (`git show d2890b0:cifar10/cifar10.py > cifar10_2025.py`). The original `mnist.py` reads `mnist_train.csv` from the working directory: a Kaggle "MNIST in CSV" export with a `label,1x1,1x2,...` header (60,000 rows). The CSV is not included, and its exact source was not recorded in 2025.
-- All runs used `OPENBLAS_NUM_THREADS=4` (or 1 for runs that shared the CPU). With the default thread count, the NumPy MNIST script was much slower on this hybrid CPU. The setting affects speed only.
+- All runs used `OPENBLAS_NUM_THREADS=4` (or 1 for runs that shared the CPU). This is a speed setting for NumPy's BLAS. The final MNIST command gave the same 97.29% with 1 thread (logged run) and 4 threads (`logs/fresh_clone_check.log`).
 - Expected run time on this CPU: MNIST under a minute, CIFAR-10 about 60 s per epoch and CIFAR-100 about 183 s per epoch with the current code (45,000 training images); the 2025 versions take about 74 s and 210 s per epoch. Bit-identical results are not guaranteed: TensorFlow with oneDNN can give slightly different numbers on other CPUs or versions even with the same seed.
 - No model weights are stored or published.
 
 ## Limitations and what this is not
 - MNIST and CIFAR are small, clean, well-studied benchmarks. These numbers say little about real-world images.
-- Every number comes from a **single run with one seed**. There are no confidence intervals, and run-to-run differences of about 1 point on CIFAR would not be surprising.
+- Every number comes from a **single run with one seed**. There are no confidence intervals.
 - Hyperparameter search covered only the MNIST learning rate (3 values, on validation). The CIFAR settings were chosen once, not tuned.
 - The CIFAR-100 improved run has fewer epochs than the original (15 vs 50) because of CPU time.
 - The original MNIST script never measured held-out accuracy. Its 91.84% is training accuracy on a different data file and is not comparable with the improved test number.
